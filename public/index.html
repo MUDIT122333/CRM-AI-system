@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dispatch — AI Calling &amp; CRM Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="console">
+
+  <header class="console-header">
+    <div class="brand">
+      <span class="brand-mark" id="pulseDot"></span>
+      <span class="brand-name">DISPATCH</span>
+      <span class="brand-sub">AI Calling &amp; CRM Demo</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="intake" role="tab">Intake</button>
+      <button class="tab" data-tab="dashboard" role="tab">CRM Dashboard</button>
+      <button class="tab" data-tab="voice" role="tab">Voice Demo</button>
+    </nav>
+  </header>
+
+  <!-- ===================== INTAKE / CHAT TAB ===================== -->
+  <section class="panel" id="panel-intake">
+
+    <div class="pipeline">
+      <div class="pipe-step active" id="pipe-1"><span>01</span>Message</div>
+      <div class="pipe-line"></div>
+      <div class="pipe-step" id="pipe-2"><span>02</span>Extracted Lead</div>
+      <div class="pipe-line"></div>
+      <div class="pipe-step" id="pipe-3"><span>03</span>Pick a Slot</div>
+      <div class="pipe-line"></div>
+      <div class="pipe-step" id="pipe-4"><span>04</span>Booked</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Inbound message</h2>
+        <p class="hint">Simulates a message coming in from a customer (chat, WhatsApp, or a call transcript).</p>
+        <textarea id="messageInput" rows="4" placeholder="e.g. Hi, I'm Rahul. I need an AI calling solution and would like to schedule a meeting tomorrow.">Hi, I'm Rahul. I need an AI calling solution and would like to schedule a meeting tomorrow.</textarea>
+        <div class="row-actions">
+          <button class="btn primary" id="parseBtn">Analyze message</button>
+          <button class="btn ghost" id="clearBtn">Clear</button>
+        </div>
+      </div>
+
+      <div class="card" id="extractCard">
+        <h2>Extracted lead info</h2>
+        <p class="hint">Pulled from the message by a local, rule-based extractor — no paid AI API used.</p>
+        <div class="field-row"><span class="field-label">Name</span><span class="field-value" id="outName">—</span></div>
+        <div class="field-row"><span class="field-label">Requirement</span><span class="field-value" id="outRequirement">—</span></div>
+        <div class="field-row"><span class="field-label">Lead status</span><span class="field-value badge" id="outStatus">—</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="slotsCard" style="display:none;">
+      <h2>Available meeting slots</h2>
+      <p class="hint">Mock calendar availability for tomorrow. Pick one to confirm the booking.</p>
+      <div class="slots" id="slotsList"></div>
+    </div>
+
+    <div class="card" id="confirmCard" style="display:none;">
+      <h2>Booking confirmed</h2>
+      <div id="confirmDetails" class="confirm-details"></div>
+      <p class="hint">Contact, lead, conversation and appointment records were saved. Check the CRM Dashboard tab.</p>
+    </div>
+
+  </section>
+
+  <!-- ===================== DASHBOARD TAB ===================== -->
+  <section class="panel hidden" id="panel-dashboard">
+    <div class="dash-header">
+      <h2>CRM records</h2>
+      <div class="row-actions">
+        <button class="btn ghost small" id="refreshBtn">Refresh</button>
+        <button class="btn danger small" id="resetBtn">Reset demo data</button>
+      </div>
+    </div>
+
+    <div class="stat-strip" id="statStrip"></div>
+
+    <div class="dash-tables">
+      <div class="table-block">
+        <h3>Contacts</h3>
+        <div class="table-wrap"><table id="tblContacts"><thead></thead><tbody></tbody></table></div>
+      </div>
+      <div class="table-block">
+        <h3>Leads</h3>
+        <div class="table-wrap"><table id="tblLeads"><thead></thead><tbody></tbody></table></div>
+      </div>
+      <div class="table-block">
+        <h3>Conversations</h3>
+        <div class="table-wrap"><table id="tblConversations"><thead></thead><tbody></tbody></table></div>
+      </div>
+      <div class="table-block">
+        <h3>Appointments</h3>
+        <div class="table-wrap"><table id="tblAppointments"><thead></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VOICE DEMO TAB ===================== -->
+  <section class="panel hidden" id="panel-voice">
+    <div class="card voice-card">
+      <h2>Voice demo</h2>
+      <p class="hint">
+        Uses your browser's built-in speech recognition &amp; text-to-speech (Web Speech API) —
+        a free, local simulation of an AI voice call. Best supported in Chrome or Edge.
+        No telephony or paid voice service is used.
+      </p>
+
+      <div class="voice-stage">
+        <button class="mic-btn" id="micBtn">
+          <span class="mic-icon">●</span>
+        </button>
+        <p id="voiceStatus" class="voice-status">Tap to start speaking</p>
+      </div>
+
+      <div class="card inset" id="voiceTranscriptCard" style="display:none;">
+        <h3>What the "caller" said</h3>
+        <p id="voiceTranscript" class="transcript"></p>
+      </div>
+
+      <div class="card inset" id="voiceReplyCard" style="display:none;">
+        <h3>Assistant reply (spoken aloud)</h3>
+        <p id="voiceReply" class="transcript"></p>
+      </div>
+
+      <p class="fallback-note" id="voiceUnsupported" style="display:none;">
+        Your browser doesn't support the Web Speech API's microphone recognition.
+        You can still type a message in the box below to simulate the voice turn.
+      </p>
+      <div class="row-actions" id="voiceFallbackRow" style="display:none;">
+        <input type="text" id="voiceFallbackInput" placeholder="Type what you'd say to the AI caller..." />
+        <button class="btn primary" id="voiceFallbackBtn">Send</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
